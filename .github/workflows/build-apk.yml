@@ -1,4 +1,4 @@
-name: Build GOLDEN BRIDGE APK (No-Maven Fast)
+name: name: Build GOLDEN BRIDGE APK (No-Maven Fast)
 
 on:
   push:
@@ -65,12 +65,13 @@ jobs:
 
       - name: Build APK without Maven (AAPT2 + Javac + D8 + Sign)
         run: |
-          set -e
+          set -ex
           rm -rf build-apk dist
           mkdir -p build-apk/src/com/goldenbridge/app
           mkdir -p build-apk/res/values
           mkdir -p build-apk/res/xml
           mkdir -p build-apk/assets
+          mkdir -p build-apk/gen
           mkdir -p build-apk/obj
           mkdir -p build-apk/dex
           mkdir -p dist
@@ -308,11 +309,15 @@ jobs:
           "$D8" --dex --output build-apk/dex build-apk/obj
 
           cp build-apk/unsigned-base.apk build-apk/unaligned.apk
-          cd build-apk/dex && zip -q ../unaligned.apk classes.dex && cd ../..
+          if command -v zip >/dev/null 2>&1; then
+            (cd build-apk/dex && zip -q ../unaligned.apk classes.dex)
+          else
+            python3 -c "import zipfile; z=zipfile.ZipFile('build-apk/unaligned.apk','a'); z.write('build-apk/dex/classes.dex','classes.dex'); z.close()"
+          fi
 
           "$ZIPALIGN" -f -p 4 build-apk/unaligned.apk build-apk/aligned.apk
 
-          keytool -genkeypair -v \
+          keytool -genkeypair -v -noprompt \
             -keystore build-apk/debug.keystore \
             -storepass android -keypass android \
             -alias androiddebugkey \
@@ -343,4 +348,4 @@ jobs:
           name: GOLDEN BRIDGE v3.2.2
           files: dist/GOLDEN-BRIDGE-v3.2.2-debug.apk
           make_latest: true
-
+          
