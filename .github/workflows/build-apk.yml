@@ -1,4 +1,4 @@
-name: Build GOLDEN BRIDGE APK
+name: Build GOLDEN BRIDGE APK (Full)
 
 on:
   push:
@@ -8,51 +8,96 @@ on:
 permissions:
   contents: write
 
+env:
+  ANDROID_HOME: /usr/local/lib/android/sdk
+  ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs=-Xmx3072m"
+
 jobs:
-  build:
+  build-golden-bridge-apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
+
     steps:
-      - name: Checkout repo
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Java 17
+      - name: Verify index.html exists
+        run: |
+          set -e
+          ls -la
+          if [ ! -f "index.html" ]; then
+            echo "ERROR: index.html not found in repository root."
+            exit 1
+          fi
+          wc -l index.html
+
+      - name: Setup Java 17 (Temurin)
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Create Android WebView wrapper project
+      - name: Inspect preinstalled Android SDK
         run: |
+          set -e
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls -la "$ANDROID_HOME" || true
+          ls -la "$ANDROID_HOME/platforms" || true
+          ls -la "$ANDROID_HOME/build-tools" || true
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+
+      - name: Scaffold GOLDEN BRIDGE Android project
+        run: |
+          set -e
+          rm -rf android-app
           mkdir -p android-app/app/src/main/java/com/goldenbridge/app
           mkdir -p android-app/app/src/main/res/layout
           mkdir -p android-app/app/src/main/res/values
+          mkdir -p android-app/app/src/main/res/values-night
+          mkdir -p android-app/app/src/main/res/xml
+          mkdir -p android-app/app/src/main/res/drawable
           mkdir -p android-app/app/src/main/assets
+          mkdir -p android-app/gradle/wrapper
 
           cp index.html android-app/app/src/main/assets/index.html
 
           cat << 'EOF' > android-app/settings.gradle
+          pluginManagement {
+            repositories {
+              google()
+              mavenCentral()
+              gradlePluginPortal()
+            }
+          }
+          dependencyResolutionManagement {
+            repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+            repositories {
+              google()
+              mavenCentral()
+            }
+          }
           rootProject.name = "GOLDENBRIDGE"
           include ':app'
           EOF
 
+          cat << 'EOF' > android-app/gradle.properties
+          org.gradle.jvmargs=-Xmx3072m -Dfile.encoding=UTF-8
+          org.gradle.parallel=true
+          org.gradle.caching=true
+          android.useAndroidX=true
+          android.nonTransitiveRClass=true
+          kotlin.code.style=official
+          EOF
+
           cat << 'EOF' > android-app/build.gradle
-          buildscript {
-            repositories {
-              google()
-              mavenCentral()
-            }
-            dependencies {
-              classpath 'com.android.tools.build:gradle:8.2.2'
-            }
+          plugins {
+            id 'com.android.application' version '8.2.2' apply false
           }
-          allprojects {
-            repositories {
-              google()
-              mavenCentral()
-            }
+
+          tasks.register('clean', Delete) {
+            delete rootProject.layout.buildDirectory
           }
           EOF
 
@@ -60,48 +105,199 @@ jobs:
           plugins {
             id 'com.android.application'
           }
+
           android {
             namespace "com.goldenbridge.app"
             compileSdk 34
+
             defaultConfig {
               applicationId "com.goldenbridge.app"
               minSdk 23
               targetSdk 34
-              versionCode 1
+              versionCode 322
               versionName "3.2.2"
+              vectorDrawables.useSupportLibrary = true
             }
+
             buildTypes {
-              release {
-                minifyEnabled false
-              }
               debug {
+                debuggable true
                 minifyEnabled false
+                applicationIdSuffix ".debug"
+                versionNameSuffix "-debug"
+              }
+              release {
+                debuggable false
+                minifyEnabled false
+                proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+              }
+            }
+
+            compileOptions {
+              sourceCompatibility JavaVersion.VERSION_17
+              targetCompatibility JavaVersion.VERSION_17
+            }
+
+            packaging {
+              resources {
+                excludes += ['/META-INF/{AL2.0,LGPL2.1}']
               }
             }
           }
+
           dependencies {
             implementation 'androidx.appcompat:appcompat:1.6.1'
+            implementation 'androidx.webkit:webkit:1.10.0'
+            implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
+            implementation 'com.google.android.material:material:1.11.0'
           }
           EOF
 
-          cat << 'EOF' > android-app/app/src/main/AndroidManifest.xml
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-            <uses-permission android:name="android.permission.INTERNET" />
-            <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-            <application
-              android:label="GOLDEN BRIDGE"
-              android:usesCleartextTraffic="true"
-              android:theme="@style/Theme.AppCompat.Light.NoActionBar">
-              <activity
-                android:name=".MainActivity"
-                android:exported="true">
-                <intent-filter>
-                  <action android:name="android.intent.action.MAIN" />
-                  <category android:name="android.intent.category.LAUNCHER" />
-                </intent-filter>
-              </activity>
-            </application>
-          </manifest>
+          cat << 'EOF' > android-app/app/proguard-rules.pro
+          -keep class com.goldenbridge.app.** { *; }
+          -keepclassmembers class com.goldenbridge.app.** { *; }
+          EOF
+
+          cat << 'EOF' > android-app/app/src/main/res/values/strings.xml
+          <resources>
+            <string name="app_name">GOLDEN BRIDGE</string>
+            <string name="brand_title">GOLDEN BRIDGE</string>
+            <string name="admin_handle">@kochan3209</string>
+            <string name="offline_title">အင်တာနက် လိုအပ်ပါသည်</string>
+            <string name="offline_desc">ဤ App ကို အသုံးပြုရန် Online ချိတ်ဆက်ထားရန် လိုအပ်ပါသည်။</string>
+            <string name="retry_label">ပြန်လည်ချိတ်ဆက်ရန်</string>
+            <string name="refresh_label">ပြန်လည်ဆွဲချပါ</string>
+          </resources>
+          EOF
+
+          cat << 'EOF' > android-app/app/src/main/res/values/colors.xml
+          <resources>
+            <color name="gb_primary">#1D4ED8</color>
+            <color name="gb_primary_dark">#1E3A8A</color>
+            <color name="gb_green">#16A34A</color>
+            <color name="gb_bg">#F1F5F9</color>
+            <color name="gb_surface">#FFFFFF</color>
+            <color name="gb_text">#0F172A</color>
+            <color name="gb_muted">#64748B</color>
+          </resources>
+          EOF
+
+          cat << 'EOF' > android-app/app/src/main/res/values/themes.xml
+          <resources>
+            <style name="Theme.GoldenBridge" parent="Theme.Material3.DayNight.NoActionBar">
+              <item name="colorPrimary">@color/gb_primary</item>
+              <item name="colorPrimaryDark">@color/gb_primary_dark</item>
+              <item name="android:statusBarColor">@color/gb_surface</item>
+              <item name="android:windowLightStatusBar">true</item>
+              <item name="android:windowBackground">@color/gb_bg</item>
+            </style>
+          </resources>
+          EOF
+
+          cat << 'EOF' > android-app/app/src/main/res/values-night/themes.xml
+          <resources>
+            <style name="Theme.GoldenBridge" parent="Theme.Material3.DayNight.NoActionBar">
+              <item name="colorPrimary">@color/gb_primary</item>
+              <item name="colorPrimaryDark">@color/gb_primary_dark</item>
+              <item name="android:statusBarColor">@color/gb_text</item>
+              <item name="android:windowLightStatusBar">false</item>
+              <item name="android:windowBackground">@color/gb_text</item>
+            </style>
+          </resources>
+          EOF
+
+          cat << 'EOF' > android-app/app/src/main/res/xml/network_security_config.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <network-security-config>
+            <base-config cleartextTrafficPermitted="true">
+              <trust-anchors>
+                <certificates src="system" />
+              </trust-anchors>
+            </base-config>
+          </network-security-config>
+          EOF
+
+          cat << 'EOF' > android-app/app/src/main/res/layout/activity_main.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+            xmlns:android="http://schemas.android.com/apk/res/android"
+            android:id="@+id/swipeRefresh"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <FrameLayout
+              android:layout_width="match_parent"
+              android:layout_height="match_parent">
+
+              <WebView
+                android:id="@+id/webView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+              <LinearLayout
+                android:id="@+id/offlineOverlay"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="#0F172A"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="24dp"
+                android:visibility="gone">
+
+                <TextView
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:text="@string/brand_title"
+                  android:textColor="#FFFFFF"
+                  android:textSize="24sp"
+                  android:textStyle="bold" />
+
+                <TextView
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="10dp"
+                  android:gravity="center"
+                  android:text="@string/offline_desc"
+                  android:textColor="#CBD5E1"
+                  android:textSize="15sp" />
+
+                <Button
+                  android:id="@+id/btnRetry"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="20dp"
+                  android:backgroundTint="#16A34A"
+                  android:text="@string/retry_label"
+                  android:textColor="#FFFFFF" />
+              </LinearLayout>
+
+            </FrameLayout>
+          </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+          EOF
+
+          cat << 'EOF' > android-app/app/src/main/java/com/goldenbridge/app/NetworkGuard.java
+          package com.goldenbridge.app;
+
+          import android.content.Context;
+          import android.net.ConnectivityManager;
+          import android.net.Network;
+          import android.net.NetworkCapabilities;
+
+          public final class NetworkGuard {
+            private NetworkGuard() {}
+
+            public static boolean isOnline(Context context) {
+              if (context == null) return false;
+              ConnectivityManager cm = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+              if (cm == null) return false;
+              Network active = cm.getActiveNetwork();
+              if (active == null) return false;
+              NetworkCapabilities caps = cm.getNetworkCapabilities(active);
+              if (caps == null) return false;
+              return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                  && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+            }
+          }
           EOF
 
           cat << 'EOF' > android-app/app/src/main/java/com/goldenbridge/app/MainActivity.java
@@ -109,66 +305,191 @@ jobs:
 
           import android.annotation.SuppressLint;
           import android.content.Intent;
+          import android.graphics.Bitmap;
           import android.net.Uri;
           import android.os.Bundle;
+          import android.view.View;
+          import android.webkit.CookieManager;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebResourceError;
           import android.webkit.WebResourceRequest;
           import android.webkit.WebSettings;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
+          import android.widget.Button;
+          import android.widget.LinearLayout;
+          import androidx.activity.OnBackPressedCallback;
           import androidx.appcompat.app.AppCompatActivity;
+          import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
           public class MainActivity extends AppCompatActivity {
+            private static final String ASSET_URL = "file:///android_asset/index.html";
             private WebView webView;
+            private SwipeRefreshLayout swipeRefresh;
+            private LinearLayout offlineOverlay;
 
             @SuppressLint("SetJavaScriptEnabled")
             @Override
             protected void onCreate(Bundle savedInstanceState) {
               super.onCreate(savedInstanceState);
-              webView = new WebView(this);
-              setContentView(webView);
+              setContentView(R.layout.activity_main);
+
+              webView = findViewById(R.id.webView);
+              swipeRefresh = findViewById(R.id.swipeRefresh);
+              offlineOverlay = findViewById(R.id.offlineOverlay);
+              Button btnRetry = findViewById(R.id.btnRetry);
 
               WebSettings settings = webView.getSettings();
               settings.setJavaScriptEnabled(true);
               settings.setDomStorageEnabled(true);
+              settings.setDatabaseEnabled(true);
               settings.setAllowFileAccess(true);
+              settings.setAllowContentAccess(true);
+              settings.setLoadWithOverviewMode(true);
+              settings.setUseWideViewPort(true);
+              settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
+              settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
 
+              CookieManager.getInstance().setAcceptCookie(true);
+              CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
+
+              webView.setWebChromeClient(new WebChromeClient());
               webView.setWebViewClient(new WebViewClient() {
+                @Override
+                public void onPageStarted(WebView view, String url, Bitmap favicon) {
+                  super.onPageStarted(view, url, favicon);
+                }
+
+                @Override
+                public void onPageFinished(WebView view, String url) {
+                  super.onPageFinished(view, url);
+                  swipeRefresh.setRefreshing(false);
+                }
+
+                @Override
+                public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                  super.onReceivedError(view, request, error);
+                  swipeRefresh.setRefreshing(false);
+                  if (request.isForMainFrame() && !NetworkGuard.isOnline(MainActivity.this)) {
+                    showOfflineOverlay(true);
+                  }
+                }
+
                 @Override
                 public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                   Uri uri = request.getUrl();
                   String url = uri.toString();
                   if (url.startsWith("https://t.me/") || url.startsWith("http://t.me/") || url.startsWith("tg:")) {
-                    startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                    try {
+                      Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+                      startActivity(intent);
+                    } catch (Exception ignored) {
+                    }
                     return true;
                   }
                   return false;
                 }
               });
 
-              webView.loadUrl("file:///android_asset/index.html");
+              swipeRefresh.setOnRefreshListener(this::checkAndLoad);
+              btnRetry.setOnClickListener(v -> checkAndLoad());
+
+              getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+                @Override
+                public void handleOnBackPressed() {
+                  if (webView != null && webView.canGoBack()) {
+                    webView.goBack();
+                  } else {
+                    finish();
+                  }
+                }
+              });
+
+              checkAndLoad();
+            }
+
+            private void checkAndLoad() {
+              if (!NetworkGuard.isOnline(this)) {
+                showOfflineOverlay(true);
+                swipeRefresh.setRefreshing(false);
+                return;
+              }
+              showOfflineOverlay(false);
+              webView.loadUrl(ASSET_URL);
+            }
+
+            private void showOfflineOverlay(boolean show) {
+              offlineOverlay.setVisibility(show ? View.VISIBLE : View.GONE);
+              webView.setVisibility(show ? View.GONE : View.VISIBLE);
             }
 
             @Override
-            public void onBackPressed() {
-              if (webView != null && webView.canGoBack()) {
-                webView.goBack();
-              } else {
-                super.onBackPressed();
+            protected void onResume() {
+              super.onResume();
+              if (!NetworkGuard.isOnline(this)) {
+                showOfflineOverlay(true);
               }
             }
           }
           EOF
 
-      - name: Build Debug APK
+          cat << 'EOF' > android-app/app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+            <uses-permission android:name="android.permission.INTERNET" />
+            <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+            <application
+              android:label="@string/app_name"
+              android:icon="@mipmap/ic_launcher"
+              android:roundIcon="@mipmap/ic_launcher_round"
+              android:networkSecurityConfig="@xml/network_security_config"
+              android:usesCleartextTraffic="true"
+              android:theme="@style/Theme.GoldenBridge">
+
+              <activity
+                android:name=".MainActivity"
+                android:exported="true"
+                android:configChanges="orientation|screenSize|keyboardHidden">
+                <intent-filter>
+                  <action android:name="android.intent.action.MAIN" />
+                  <category android:name="android.intent.category.LAUNCHER" />
+                </intent-filter>
+              </activity>
+
+            </application>
+          </manifest>
+          EOF
+
+      - name: Install Gradle CLI & generate Wrapper
         run: |
+          set -e
+          GRADLE_VERSION="8.7"
+          curl -fsSL "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" -o /tmp/gradle.zip
+          unzip -q /tmp/gradle.zip -d /tmp/gradle-bin
+          /tmp/gradle-bin/gradle-${GRADLE_VERSION}/bin/gradle -p android-app wrapper --gradle-version "${GRADLE_VERSION}" --distribution-type bin
+          chmod +x android-app/gradlew
+
+      - name: Build Android Debug APK
+        run: |
+          set -e
           cd android-app
-          gradle assembleDebug --no-daemon
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Copy APK to dist folder
+        run: |
+          set -e
+          mkdir -p dist
+          cp android-app/app/build/outputs/apk/debug/app-debug.apk dist/GOLDEN-BRIDGE-v3.2.2-debug.apk
+          ls -lh dist/
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: GOLDEN-BRIDGE-APK
-          path: android-app/app/build/outputs/apk/debug/app-debug.apk
+          path: dist/GOLDEN-BRIDGE-v3.2.2-debug.apk
+          if-no-files-found: error
 
       - name: Publish to GitHub Release
         if: github.ref == 'refs/heads/main'
@@ -176,5 +497,6 @@ jobs:
         with:
           tag_name: v3.2.2-latest
           name: GOLDEN BRIDGE v3.2.2
-          files: android-app/app/build/outputs/apk/debug/app-debug.apk
-          
+          files: dist/GOLDEN-BRIDGE-v3.2.2-debug.apk
+          make_latest: true
+
