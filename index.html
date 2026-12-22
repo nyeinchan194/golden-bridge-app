@@ -129,12 +129,9 @@
       background: var(--card);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       padding: 8px 6px;
       z-index: 30;
-    }
-    .nav.admin-mode {
-      grid-template-columns: repeat(4, 1fr);
     }
     .nav button {
       background: none;
@@ -242,28 +239,29 @@
       <div class="card">
         <h3 style="margin-top:0;">Admin Panel</h3>
         <label for="adminPinInput">Admin PIN</label>
-        <input id="adminPinInput" type="password" inputmode="numeric" placeholder="PIN ရိုက်ထည့်ပါ" autocomplete="off" />
+        <input id="adminPinInput" type="password" inputmode="numeric" placeholder="••••" autocomplete="off" oninput="onPinInputChanged()" />
         <button class="btn btn-secondary" type="button" onclick="unlockAdmin()">Unlock Admin</button>
 
         <div id="adminControls" class="hidden" style="margin-top:14px;">
           <label for="newRateInput">Rate အသစ် (1 THB = ? MMK)</label>
-          <input id="newRateInput" type="number" step="0.01" placeholder="ဥပမာ 125.5" />
+          <input id="newRateInput" type="number" step="0.01" placeholder="ဥပမာ 100" />
 
           <label for="kpayAccountInput">KPay Account / Name</label>
-          <input id="kpayAccountInput" type="text" placeholder="ဥပမာ 09xxxxxxxxx - Name" />
+          <input id="kpayAccountInput" type="text" placeholder="09-xxxxxxxxx (KPay)" />
 
           <button class="btn btn-green" type="button" onclick="publishRateToFirebase()">Firebase ထဲ Rate တင်ရန်</button>
           <div id="adminMsg" class="status-note"></div>
         </div>
+        <div id="adminLockMsg" class="status-note"></div>
       </div>
     </section>
   </main>
 
-  <nav id="mainNav" class="nav">
+  <nav class="nav">
     <button id="nav-home" class="active" onclick="switchTab('home')">Home</button>
     <button id="nav-history" onclick="switchTab('history')">History</button>
     <button id="nav-support" onclick="switchTab('support')">Support</button>
-    <button id="nav-admin" class="hidden" onclick="switchTab('admin')">Admin</button>
+    <button id="nav-admin" onclick="switchTab('admin')">Admin</button>
   </nav>
 
   <script>
@@ -274,23 +272,7 @@
     let selectedMode = "Standard";
     let kpayInfo = "09-xxxxxxxxx (KPay)";
     let adminUnlocked = false;
-
-    function isAdminRoute() {
-      const hash = window.location.hash.toLowerCase();
-      const params = new URLSearchParams(window.location.search);
-      return hash === "#admin" || params.get("admin") === "1";
-    }
-
-    function syncAdminNav() {
-      const show = isAdminRoute() || adminUnlocked;
-      const nav = document.getElementById("mainNav");
-      const adminBtn = document.getElementById("nav-admin");
-      adminBtn.classList.toggle("hidden", !show);
-      nav.classList.toggle("admin-mode", show);
-      if (isAdminRoute() && !adminUnlocked) {
-        switchTab("admin");
-      }
-    }
+    let verifiedPin = "";
 
     function updateThaiClock() {
       const now = new Date();
@@ -319,9 +301,6 @@
     }
 
     function switchTab(tab) {
-      if (tab === "admin" && !isAdminRoute() && !adminUnlocked) {
-        tab = "home";
-      }
       ["home", "history", "support", "admin"].forEach(name => {
         document.getElementById("tab-" + name).classList.toggle("hidden", name !== tab);
         document.getElementById("nav-" + name).classList.toggle("active", name === tab);
@@ -377,26 +356,41 @@
       }
     }
 
+    function onPinInputChanged() {
+      const pin = document.getElementById("adminPinInput").value.trim();
+      if (pin !== verifiedPin) {
+        adminUnlocked = false;
+        document.getElementById("adminControls").classList.add("hidden");
+      }
+    }
+
     function unlockAdmin() {
       const pin = document.getElementById("adminPinInput").value.trim();
       const msg = document.getElementById("adminMsg");
+      const lockMsg = document.getElementById("adminLockMsg");
       if (pin === ADMIN_PIN) {
         adminUnlocked = true;
-        syncAdminNav();
+        verifiedPin = pin;
         document.getElementById("adminControls").classList.remove("hidden");
         document.getElementById("newRateInput").value = currentRate || "";
         document.getElementById("kpayAccountInput").value = kpayInfo;
         msg.textContent = "Admin ဝင်ရောက်ပြီးပါပြီ။";
+        lockMsg.textContent = "";
       } else {
         adminUnlocked = false;
+        verifiedPin = "";
         document.getElementById("adminControls").classList.add("hidden");
-        msg.innerHTML = '<span class="err">PIN မှားနေပါသည်။</span>';
+        msg.textContent = "";
+        lockMsg.innerHTML = '<span class="err">PIN မှားနေပါသည်။</span>';
       }
     }
 
     async function publishRateToFirebase() {
+      const pin = document.getElementById("adminPinInput").value.trim();
       const msg = document.getElementById("adminMsg");
-      if (!adminUnlocked) {
+      if (!adminUnlocked || pin !== ADMIN_PIN || verifiedPin !== ADMIN_PIN) {
+        adminUnlocked = false;
+        document.getElementById("adminControls").classList.add("hidden");
         msg.innerHTML = '<span class="err">PIN မှန်မှ Rate တင်လို့ရပါမယ်။</span>';
         return;
       }
@@ -479,11 +473,9 @@
       }
     }
 
-    window.addEventListener("hashchange", syncAdminNav);
     window.addEventListener("online", checkConnectionAndSync);
     window.addEventListener("offline", () => document.getElementById("offlineLock").classList.remove("hidden"));
 
-    syncAdminNav();
     updateThaiClock();
     setInterval(updateThaiClock, 1000);
     checkConnectionAndSync();
