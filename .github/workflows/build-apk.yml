@@ -36,12 +36,6 @@ jobs:
           ZIPALIGN=$(find "$ANDROID_HOME/build-tools" -name "zipalign" | sort -V | tail -n 1)
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name "apksigner" | sort -V | tail -n 1)
 
-          echo "PLATFORM_JAR=$PLATFORM_JAR"
-          echo "AAPT2=$AAPT2"
-          echo "D8=$D8"
-          echo "ZIPALIGN=$ZIPALIGN"
-          echo "APKSIGNER=$APKSIGNER"
-
           test -n "$PLATFORM_JAR"
           test -n "$AAPT2"
           test -n "$D8"
@@ -87,8 +81,8 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android"
             package="com.goldenbridge.app"
-            android:versionCode="323"
-            android:versionName="3.2.3">
+            android:versionCode="324"
+            android:versionName="3.2.4">
 
             <uses-permission android:name="android.permission.INTERNET" />
             <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -286,14 +280,12 @@ jobs:
             -d build-apk/obj \
             build-apk/src/com/goldenbridge/app/MainActivity.java
 
-          "$D8" --dex --output build-apk/dex build-apk/obj
+          CLASS_FILES=$(find build-apk/obj -name "*.class" | sort)
+          test -n "$CLASS_FILES"
+          "$D8" --min-api 24 --lib "$PLATFORM_JAR" --output build-apk/dex $CLASS_FILES
 
           cp build-apk/unsigned-base.apk build-apk/unaligned.apk
-          if command -v zip >/dev/null 2>&1; then
-            (cd build-apk/dex && zip -q ../unaligned.apk classes.dex)
-          else
-            python3 -c "import zipfile; z=zipfile.ZipFile('build-apk/unaligned.apk','a'); z.write('build-apk/dex/classes.dex','classes.dex'); z.close()"
-          fi
+          python3 -c "import zipfile; z=zipfile.ZipFile('build-apk/unaligned.apk','a'); z.write('build-apk/dex/classes.dex','classes.dex'); z.close()"
 
           "$ZIPALIGN" -f -p 4 build-apk/unaligned.apk build-apk/aligned.apk
 
@@ -308,24 +300,24 @@ jobs:
             --ks build-apk/debug.keystore \
             --ks-pass pass:android \
             --key-pass pass:android \
-            --out dist/GOLDEN-BRIDGE-v3.2.3.apk \
+            --out dist/GOLDEN-BRIDGE-v3.2.4.apk \
             build-apk/aligned.apk
 
-          ls -lh dist/GOLDEN-BRIDGE-v3.2.3.apk
+          ls -lh dist/GOLDEN-BRIDGE-v3.2.4.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: GOLDEN-BRIDGE-APK
-          path: dist/GOLDEN-BRIDGE-v3.2.3.apk
+          path: dist/GOLDEN-BRIDGE-v3.2.4.apk
           if-no-files-found: error
 
       - name: Publish to GitHub Release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.2.3-latest
-          name: GOLDEN BRIDGE v3.2.3
-          files: dist/GOLDEN-BRIDGE-v3.2.3.apk
+          tag_name: v3.2.4-build-${{ github.run_number }}
+          name: GOLDEN BRIDGE v3.2.4 (#${{ github.run_number }})
+          files: dist/GOLDEN-BRIDGE-v3.2.4.apk
           make_latest: true
-          
+
