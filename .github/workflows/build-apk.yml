@@ -81,13 +81,13 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android"
             package="com.goldenbridge.app"
-            android:versionCode="325"
-            android:versionName="3.2.5">
+            android:versionCode="326"
+            android:versionName="3.2.6">
 
             <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
 
             <uses-permission android:name="android.permission.INTERNET" />
-            <uses-permission android:name="android:permission.ACCESS_NETWORK_STATE" />
+            <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
             <application
               android:label="@string/app_name"
@@ -157,7 +157,7 @@ jobs:
               settings.setLoadWithOverviewMode(true);
               settings.setUseWideViewPort(true);
               settings.setCacheMode(WebSettings.LOAD_DEFAULT);
-              settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER);
+              settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
 
               CookieManager.getInstance().setAcceptCookie(true);
               CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
@@ -304,24 +304,24 @@ jobs:
             --ks build-apk/debug.keystore \
             --ks-pass pass:android \
             --key-pass pass:android \
-            --out dist/GOLDEN-BRIDGE-v3.2.5.apk \
+            --out dist/GOLDEN-BRIDGE-v3.2.6.apk \
             build-apk/aligned.apk
 
-          ls -lh dist/GOLDEN-BRIDGE-v3.2.5.apk
+          ls -lh dist/GOLDEN-BRIDGE-v3.2.6.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: GOLDEN-BRIDGE-APK
-          path: dist/GOLDEN-BRIDGE-v3.2.5.apk
+          path: dist/GOLDEN-BRIDGE-v3.2.6.apk
           if-no-files-found: error
 
       - name: Publish to GitHub Release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.2.5-build-${{ github.run_number }}
-          name: GOLDEN BRIDGE v3.2.5 (#${{ github.run_number }})
-          files: dist/GOLDEN-BRIDGE-v3.2.5.apk
+          tag_name: v3.2.6-build-${{ github.run_number }}
+          name: GOLDEN BRIDGE v3.2.6 (#${{ github.run_number }})
+          files: dist/GOLDEN-BRIDGE-v3.2.6.apk
           make_latest: true
           
