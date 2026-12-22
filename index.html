@@ -129,9 +129,12 @@
       background: var(--card);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       padding: 8px 6px;
       z-index: 30;
+    }
+    .nav.admin-mode {
+      grid-template-columns: repeat(4, 1fr);
     }
     .nav button {
       background: none;
@@ -237,9 +240,9 @@
     <!-- TAB 4: ADMIN / SETTINGS -->
     <section id="tab-admin" class="hidden">
       <div class="card">
-        <h3 style="margin-top:0;">Admin Panel (PIN: 3209)</h3>
+        <h3 style="margin-top:0;">Admin Panel</h3>
         <label for="adminPinInput">Admin PIN</label>
-        <input id="adminPinInput" type="password" inputmode="numeric" placeholder="PIN ရိုက်ထည့်ပါ" />
+        <input id="adminPinInput" type="password" inputmode="numeric" placeholder="PIN ရိုက်ထည့်ပါ" autocomplete="off" />
         <button class="btn btn-secondary" type="button" onclick="unlockAdmin()">Unlock Admin</button>
 
         <div id="adminControls" class="hidden" style="margin-top:14px;">
@@ -256,11 +259,11 @@
     </section>
   </main>
 
-  <nav class="nav">
+  <nav id="mainNav" class="nav">
     <button id="nav-home" class="active" onclick="switchTab('home')">Home</button>
     <button id="nav-history" onclick="switchTab('history')">History</button>
     <button id="nav-support" onclick="switchTab('support')">Support</button>
-    <button id="nav-admin" onclick="switchTab('admin')">Admin</button>
+    <button id="nav-admin" class="hidden" onclick="switchTab('admin')">Admin</button>
   </nav>
 
   <script>
@@ -270,6 +273,24 @@
     let currentRate = 0;
     let selectedMode = "Standard";
     let kpayInfo = "09-xxxxxxxxx (KPay)";
+    let adminUnlocked = false;
+
+    function isAdminRoute() {
+      const hash = window.location.hash.toLowerCase();
+      const params = new URLSearchParams(window.location.search);
+      return hash === "#admin" || params.get("admin") === "1";
+    }
+
+    function syncAdminNav() {
+      const show = isAdminRoute() || adminUnlocked;
+      const nav = document.getElementById("mainNav");
+      const adminBtn = document.getElementById("nav-admin");
+      adminBtn.classList.toggle("hidden", !show);
+      nav.classList.toggle("admin-mode", show);
+      if (isAdminRoute() && !adminUnlocked) {
+        switchTab("admin");
+      }
+    }
 
     function updateThaiClock() {
       const now = new Date();
@@ -298,6 +319,9 @@
     }
 
     function switchTab(tab) {
+      if (tab === "admin" && !isAdminRoute() && !adminUnlocked) {
+        tab = "home";
+      }
       ["home", "history", "support", "admin"].forEach(name => {
         document.getElementById("tab-" + name).classList.toggle("hidden", name !== tab);
         document.getElementById("nav-" + name).classList.toggle("active", name === tab);
@@ -357,19 +381,27 @@
       const pin = document.getElementById("adminPinInput").value.trim();
       const msg = document.getElementById("adminMsg");
       if (pin === ADMIN_PIN) {
+        adminUnlocked = true;
+        syncAdminNav();
         document.getElementById("adminControls").classList.remove("hidden");
         document.getElementById("newRateInput").value = currentRate || "";
         document.getElementById("kpayAccountInput").value = kpayInfo;
         msg.textContent = "Admin ဝင်ရောက်ပြီးပါပြီ။";
       } else {
+        adminUnlocked = false;
+        document.getElementById("adminControls").classList.add("hidden");
         msg.innerHTML = '<span class="err">PIN မှားနေပါသည်။</span>';
       }
     }
 
     async function publishRateToFirebase() {
+      const msg = document.getElementById("adminMsg");
+      if (!adminUnlocked) {
+        msg.innerHTML = '<span class="err">PIN မှန်မှ Rate တင်လို့ရပါမယ်။</span>';
+        return;
+      }
       const rate = parseFloat(document.getElementById("newRateInput").value);
       const kpay = document.getElementById("kpayAccountInput").value.trim() || kpayInfo;
-      const msg = document.getElementById("adminMsg");
       if (!rate || rate <= 0) {
         msg.innerHTML = '<span class="err">Rate မှန်ကန်စွာ ထည့်ပါ။</span>';
         return;
@@ -447,9 +479,11 @@
       }
     }
 
+    window.addEventListener("hashchange", syncAdminNav);
     window.addEventListener("online", checkConnectionAndSync);
     window.addEventListener("offline", () => document.getElementById("offlineLock").classList.remove("hidden"));
 
+    syncAdminNav();
     updateThaiClock();
     setInterval(updateThaiClock, 1000);
     checkConnectionAndSync();
