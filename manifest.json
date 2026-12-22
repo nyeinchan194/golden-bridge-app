@@ -1,0 +1,11 @@
+{
+  "name": "GOLDEN BRIDGE",
+  "short_name": "GOLDEN BRIDGE",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0F172A",
+  "theme_color": "#1D4ED8",
+  "orientation": "portrait"
+}
+
