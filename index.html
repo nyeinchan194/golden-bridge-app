@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GOLDEN BRIDGE</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-soft: #dbeafe;
+      --green: #16a34a;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --danger: #dc2626;
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Noto Sans Myanmar", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 18px; background: var(--surface);
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .brand { font-size: 20px; font-weight: 800; letter-spacing: 0.4px; }
+    .top-actions { display: flex; gap: 10px; align-items: center; }
+    .icon-btn {
+      border: 1px solid var(--border); background: var(--surface);
+      border-radius: 10px; padding: 6px 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .container { max-width: 520px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--surface); border-radius: var(--radius);
+      padding: 18px; margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    .pair { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
+    .rate-big { font-size: 26px; font-weight: 800; margin: 10px 0 6px; color: var(--text); }
+    .meta { font-size: 13px; color: var(--muted); }
+    .link-btn {
+      margin-top: 10px; display: inline-block; color: var(--primary);
+      font-weight: 700; font-size: 14px; background: none; border: none; padding: 0; cursor: pointer;
+    }
+    .section-title { font-size: 20px; font-weight: 800; margin: 0 0 12px; }
+    .method-box {
+      border: 1.5px solid var(--border); border-radius: 14px;
+      padding: 12px 14px; display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; background: #f8fafc;
+    }
+    .calc-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
+    .input-box {
+      border: 1.5px solid var(--border); border-radius: 14px; padding: 10px 12px; background: #fff;
+    }
+    .input-box label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .input-box input {
+      width: 100%; border: none; outline: none; font-size: 16px; font-weight: 700; color: var(--text);
+      background: transparent;
+    }
+    .arrow { font-weight: 800; color: var(--muted); }
+    .note { font-size: 12px; color: var(--muted); margin: 12px 0; }
+    .btn-primary {
+      width: 100%; border: none; border-radius: 14px; padding: 14px;
+      font-size: 16px; font-weight: 700; background: var(--primary); color: #fff; cursor: pointer;
+    }
+    .btn-primary.active-green { background: var(--green); }
+    .list-card {
+      display: flex; align-items: center; justify-content: space-between;
+      border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; margin-bottom: 10px;
+      background: #fff; text-decoration: none; color: inherit;
+    }
+    .badge-pill {
+      display: inline-block; padding: 6px 14px; border-radius: 999px;
+      border: 1px solid var(--border); background: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .badge-pill.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+    .setting-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 4px; border-bottom: 1px solid #f1f5f9;
+    }
+    .setting-row:last-child { border-bottom: none; }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      background: var(--surface); border-top: 1px solid #e2e8f0; padding: 8px 4px 10px;
+    }
+    .nav-btn {
+      background: none; border: none; display: flex; flex-direction: column;
+      align-items: center; gap: 3px; font-size: 11px; color: var(--muted); cursor: pointer;
+    }
+    .nav-btn.active { color: var(--primary); font-weight: 700; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.45);
+      display: none; align-items: flex-end; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%; max-height: 85vh; overflow-y: auto;
+      background: #fff; border-radius: 24px 24px 0 0; padding: 18px;
+    }
+    .lock-screen {
+      position: fixed; inset: 0; background: #0f172a; color: #fff;
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px; text-align: center; z-index: 100;
+    }
+    .lock-screen.show { display: flex; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="lockScreen" class="lock-screen">
+    <h2>GOLDEN BRIDGE</h2>
+    <p id="lockMsg">ဤ App ကို အသုံးပြုရန် Online ချိတ်ဆက်ထားရန် လိုအပ်ပါသည်။</p>
+    <button class="btn-primary" style="max-width:240px" onclick="initApp()">ပြန်လည်ချိတ်ဆက်ရန်</button>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">GOLDEN BRIDGE</div>
+    <div class="top-actions">
+      <button class="icon-btn" id="adminBtn" onclick="openAdminModal()">Admin</button>
+      <button class="icon-btn" onclick="syncNow()">↻</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: HOME -->
+    <section id="tab-home">
+      <div class="card">
+        <div class="pair">🇹🇭 Baht to Kyat 🇲🇲</div>
+        <div class="rate-big" id="rateDisplay">640 THB = 100,000 MMK</div>
+        <div class="meta" id="lastUpdatedText">Last updated: --/--/---- --:-- ICT</div>
+        <button class="link-btn" onclick="openHistoryModal()">Tap to view rate history</button>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Calculate</h2>
+        <div class="method-box">
+          <div>
+            <div style="font-size:12px;color:var(--muted)">Choose method</div>
+            <div style="font-weight:700">KPay | WavePay | Banking</div>
+          </div>
+          <select id="methodSelect" onchange="recalcFromTHB()" style="border:none;background:transparent;font-weight:700;">
+            <option value="KPay">KPay</option>
+            <option value="WavePay">WavePay</option>
+            <option value="Banking">Banking</option>
+          </select>
+        </div>
+
+        <div class="calc-grid">
+          <div class="input-box">
+            <label>Send (THB)</label>
+            <input id="thbInput" type="number" inputmode="decimal" placeholder="640" oninput="recalcFromTHB()" />
+          </div>
+          <div class="arrow">&gt;</div>
+          <div class="input-box">
+            <label>Receive (MMK)</label>
+            <input id="mmkInput" type="number" inputmode="decimal" placeholder="100000" oninput="recalcFromMMK()" />
+          </div>
+        </div>
+
+        <p class="note">MMK amounts are rounded to the nearest 100 kyat.</p>
+        <button class="btn-primary active-green" onclick="sendToSupport()">Send</button>
+      </div>
+    </section>
+
+    <!-- TAB 2: TRANSACTIONS -->
+    <section id="tab-transactions" class="hidden">
+      <div class="card">
+        <h2 class="section-title">Transactions</h2>
+        <p class="meta">ငွေလွှဲမှတ်တမ်းများကို Admin Telegram (@kochan3209) မှတစ်ဆင့် အတည်ပြုနိုင်ပါသည်။</p>
+      </div>
+    </section>
+
+    <!-- TAB 3: SUPPORT -->
+    <section id="tab-support" class="hidden">
+      <div class="card">
+        <h2 class="section-title">အကူအညီ</h2>
+        <p class="meta">Admin ကို ဆက်သွယ်ပါ။</p>
+        <a class="list-card" href="https://t.me/kochan3209" target="_blank" rel="noopener">
+          <div>
+            <div style="font-weight:700">Telegram</div>
+            <div class="meta">@kochan3209</div>
+          </div>
+          <span>&gt;</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- TAB 4: CARDS -->
+    <section id="tab-cards" class="hidden">
+      <div class="card">
+        <h2 class="section-title">KPay</h2>
+        <p class="meta">kpay admin ကို ဆက်သွယ်ပါ</p>
+        <a class="btn-primary active-green" style="display:block;text-align:center;text-decoration:none;margin-top:12px"
+           href="https://t.me/kochan3209" target="_blank" rel="noopener">
+          KPay Admin ဆက်သွယ်ရန် (@kochan3209)
+        </a>
+      </div>
+    </section>
+
+    <!-- TAB 5: SETTINGS -->
+    <section id="tab-settings" class="hidden">
+      <div class="card">
+        <h2 class="section-title">Settings</h2>
+        <p class="meta">Make GOLDEN BRIDGE feel like yours</p>
+        <div class="setting-row">
+          <div>
+            <div style="font-weight:700">App theme</div>
+            <div class="meta" id="themeLabel">Light</div>
+          </div>
+          <button class="icon-btn" onclick="toggleTheme()">Change</button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div style="font-weight:700">Language</div>
+            <div class="meta" id="langLabel">Myanmar / English</div>
+          </div>
+          <button class="icon-btn" onclick="toggleLang()">Toggle</button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div style="font-weight:700">ABOUT GOLDEN BRIDGE</div>
+            <div class="meta">Version 3.2.2</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- HISTORY MODAL -->
+  <div id="historyModal" class="modal-backdrop" onclick="if(event.target===this)closeHistoryModal()">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <strong>Rate History</strong>
+        <button class="icon-btn" onclick="closeHistoryModal()">✕</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <button class="badge-pill" data-mode="day" onclick="setHistoryMode('day')">Day</button>
+        <button class="badge-pill active" data-mode="month" onclick="setHistoryMode('month')">Month</button>
+        <button class="badge-pill" data-mode="year" onclick="setHistoryMode('year')">Year</button>
+      </div>
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <!-- ADMIN MODAL -->
+  <div id="adminModal" class="modal-backdrop" onclick="if(event.target===this)closeAdminModal()">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <strong>Admin Rate Control</strong>
+        <button class="icon-btn" onclick="closeAdminModal()">✕</button>
+      </div>
+      <div class="input-box" style="margin-bottom:10px">
+        <label>Admin PIN / Key (Demo local check - use Firebase Auth in production)</label>
+        <input id="adminPin" type="password" placeholder="Enter PIN" />
+      </div>
+      <div class="calc-grid" style="margin-bottom:12px">
+        <div class="input-box">
+          <label>THB</label>
+          <input id="adminThb" type="number" value="640" />
+        </div>
+        <div class="arrow">=</div>
+        <div class="input-box">
+          <label>MMK</label>
+          <input id="adminMmk" type="number" value="100000" />
+        </div>
+      </div>
+      <button class="btn-primary" onclick="saveAdminRate()">Update Rate &amp; Save History</button>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="home" onclick="switchTab('home', this)"><span>🏠</span><span>Home</span></button>
+    <button class="nav-btn" data-tab="transactions" onclick="switchTab('transactions', this)"><span>📋</span><span>Transactio</span></button>
+    <button class="nav-btn" data-tab="support" onclick="switchTab('support', this)"><span>👤</span><span>Support</span></button>
+    <button class="nav-btn" data-tab="cards" onclick="switchTab('cards', this)"><span>🏦</span><span>Cards</span></button>
+    <button class="nav-btn" data-tab="settings" onclick="switchTab('settings', this)"><span>⚙️</span><span>Settings</span></button>
+  </nav>
+
+  <script>
+    const DB_URL = "https://golden-bridge-6f93c-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const ADMIN_PIN = "3209";
+
+    let state = {
+      thb: 640,
+      mmk: 100000,
+      updatedAt: Date.now(),
+      history: []
+    };
+    let historyMode = "month";
+
+    function formatThailandTime(ms) {
+      const d = new Date(ms || Date.now());
+      const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Bangkok",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      }).formatToParts(d);
+      const get = (t) => parts.find(p => p.type === t)?.value || "";
+      return `${get("day")}/${get("month")}/${get("year")} ${get("hour")}:${get("minute")} ICT`;
+    }
+
+    function renderRate() {
+      document.getElementById("rateDisplay").textContent =
+        `${Number(state.thb).toLocaleString()} THB = ${Number(state.mmk).toLocaleString()} MMK`;
+      document.getElementById("lastUpdatedText").textContent =
+        `Last updated: ${formatThailandTime(state.updatedAt)}`;
+      recalcFromTHB();
+    }
+
+    function recalcFromTHB() {
+      const thb = parseFloat(document.getElementById("thbInput").value);
+      if (!thb || thb <= 0 || !state.thb) {
+        document.getElementById("mmkInput").value = "";
+        return;
+      }
+      const raw = (thb / state.thb) * state.mmk;
+      const rounded = Math.round(raw / 100) * 100;
+      document.getElementById("mmkInput").value = rounded;
+    }
+
+    function recalcFromMMK() {
+      const mmk = parseFloat(document.getElementById("mmkInput").value);
+      if (!mmk || mmk <= 0 || !state.mmk) {
+        document.getElementById("thbInput").value = "";
+        return;
+      }
+      const raw = (mmk / state.mmk) * state.thb;
+      document.getElementById("thbInput").value = raw.toFixed(2);
+    }
+
+    function sendToSupport() {
+      const thb = document.getElementById("thbInput").value || state.thb;
+      const mmk = document.getElementById("mmkInput").value || state.mmk;
+      const method = document.getElementById("methodSelect").value;
+      const text = encodeURIComponent(`GOLDEN BRIDGE: Send ${thb} THB -> Receive ${mmk} MMK (${method})`);
+      window.open(`https://t.me/kochan3209?text=${text}`, "_blank");
+    }
+
+    async function initApp() {
+      const lock = document.getElementById("lockScreen");
+      if (!navigator.onLine) {
+        document.getElementById("lockMsg").textContent = "အင်တာနက် မရှိပါ။ Online ဖွင့်ပြီး ပြန်စမ်းပါ။";
+        lock.classList.add("show");
+        return;
+      }
+      try {
+        const res = await fetch(`${DB_URL}/golden_bridge.json`, { cache: "no-store" });
+        if (!res.ok) throw new Error("Network error");
+        const data = await res.json();
+        if (data && data.current) {
+          state.thb = data.current.thb ?? 640;
+          state.mmk = data.current.mmk ?? 100000;
+          state.updatedAt = data.current.updatedAt ?? Date.now();
+          state.history = Array.isArray(data.history) ? data.history : Object.values(data.history || {});
+        }
+        lock.classList.remove("show");
+        renderRate();
+      } catch (e) {
+        document.getElementById("lockMsg").textContent = "Firebase နှင့် ချိတ်ဆက်၍ မရပါ။";
+        lock.classList.add("show");
+      }
+    }
+
+    function syncNow() { initApp(); }
+
+    function switchTab(tab, el) {
+      document.querySelectorAll("main > section").forEach(s => s.classList.add("hidden"));
+      document.getElementById(`tab-${tab}`).classList.remove("hidden");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (el) el.classList.add("active");
+    }
+
+    function openHistoryModal() {
+      document.getElementById("historyModal").classList.add("open");
+      renderHistory();
+    }
+    function closeHistoryModal() { document.getElementById("historyModal").classList.remove("open"); }
+    function setHistoryMode(mode) {
+      historyMode = mode;
+      document.querySelectorAll(".badge-pill").forEach(p => p.classList.toggle("active", p.dataset.mode === mode));
+      renderHistory();
+    }
+    function renderHistory() {
+      const list = document.getElementById("historyList");
+      const sorted = [...state.history].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      if (!sorted.length) {
+        list.innerHTML = `<p class="meta">မှတ်တမ်း မရှိသေးပါ။</p>`;
+        return;
+      }
+      list.innerHTML = sorted.map(item => `
+        <div class="list-card">
+          <div>
+            <div style="font-weight:700">${Number(item.thb).toLocaleString()} THB = ${Number(item.mmk).toLocaleString()} MMK</div>
+            <div class="meta">${formatThailandTime(item.updatedAt)}</div>
+          </div>
+          <span>→</span>
+        </div>
+      `).join("");
+    }
+
+    function openAdminModal() {
+      document.getElementById("adminThb").value = state.thb;
+      document.getElementById("adminMmk").value = state.mmk;
+      document.getElementById("adminModal").classList.add("open");
+    }
+    function closeAdminModal() { document.getElementById("adminModal").classList.remove("open"); }
+
+    async function saveAdminRate() {
+      const pin = document.getElementById("adminPin").value;
+      if (pin !== ADMIN_PIN) {
+        alert("Admin PIN မှားယွင်းနေပါသည်။");
+        return;
+      }
+      const thb = parseFloat(document.getElementById("adminThb").value);
+      const mmk = parseFloat(document.getElementById("adminMmk").value);
+      if (!thb || !mmk) return;
+
+      const now = Date.now();
+      const entry = { thb, mmk, updatedAt: now };
+      const nextHistory = [entry, ...state.history];
+
+      try {
+        await fetch(`${DB_URL}/golden_bridge/current.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(entry)
+        });
+        await fetch(`${DB_URL}/golden_bridge/history.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(nextHistory)
+        });
+        state = { thb, mmk, updatedAt: now, history: nextHistory };
+        renderRate();
+        closeAdminModal();
+        alert("ဈေးနှုန်းနှင့် History ကို သိမ်းဆည်းပြီးပါပြီ။");
+      } catch (e) {
+        alert("Save မအောင်မြင်ပါ။ Online ချိတ်ဆက်မှုကို စစ်ဆေးပါ။");
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.body.style.background === "rgb(15, 23, 42)";
+      if (isDark) {
+        document.body.style.background = "";
+        document.body.style.color = "";
+        document.getElementById("themeLabel").textContent = "Light";
+      } else {
+        document.body.style.background = "#0f172a";
+        document.body.style.color = "#f8fafc";
+        document.getElementById("themeLabel").textContent = "Dark";
+      }
+    }
+    function toggleLang() {
+      const el = document.getElementById("langLabel");
+      el.textContent = el.textContent.includes("Myanmar") ? "English" : "Myanmar / English";
+    }
+
+    window.addEventListener("offline", () => document.getElementById("lockScreen").classList.add("show"));
+    window.addEventListener("online", initApp);
+    initApp();
+  </script>
+</body>
+</html>
