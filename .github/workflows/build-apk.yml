@@ -1,4 +1,4 @@
-name: name: Build GOLDEN BRIDGE APK (No-Maven Fast)
+name: Build GOLDEN BRIDGE APK (No-Maven Fast)
 
 on:
   push:
@@ -20,15 +20,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Verify index.html exists
-        run: |
-          set -e
-          if [ ! -f "index.html" ]; then
-            echo "ERROR: index.html not found in repository root."
-            exit 1
-          fi
-          wc -l index.html
 
       - name: Setup Java 17 (Temurin)
         uses: actions/setup-java@v5
@@ -70,13 +61,10 @@ jobs:
           mkdir -p build-apk/src/com/goldenbridge/app
           mkdir -p build-apk/res/values
           mkdir -p build-apk/res/xml
-          mkdir -p build-apk/assets
           mkdir -p build-apk/gen
           mkdir -p build-apk/obj
           mkdir -p build-apk/dex
           mkdir -p dist
-
-          cp index.html build-apk/assets/index.html
 
           cat << 'EOF' > build-apk/res/values/strings.xml
           <resources>
@@ -99,8 +87,8 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android"
             package="com.goldenbridge.app"
-            android:versionCode="322"
-            android:versionName="3.2.2">
+            android:versionCode="323"
+            android:versionName="3.2.3">
 
             <uses-permission android:name="android.permission.INTERNET" />
             <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -153,7 +141,7 @@ jobs:
           import android.widget.TextView;
 
           public class MainActivity extends Activity {
-            private static final String ASSET_URL = "file:///android_asset/index.html";
+            private static final String LIVE_URL = "https://nyeinchan194.github.io/golden-bridge-app/";
             private WebView webView;
             private LinearLayout offlineOverlay;
 
@@ -170,11 +158,9 @@ jobs:
               settings.setJavaScriptEnabled(true);
               settings.setDomStorageEnabled(true);
               settings.setDatabaseEnabled(true);
-              settings.setAllowFileAccess(true);
-              settings.setAllowContentAccess(true);
               settings.setLoadWithOverviewMode(true);
               settings.setUseWideViewPort(true);
-              settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
+              settings.setCacheMode(WebSettings.LOAD_DEFAULT);
               settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
 
               CookieManager.getInstance().setAcceptCookie(true);
@@ -182,11 +168,6 @@ jobs:
 
               webView.setWebChromeClient(new WebChromeClient());
               webView.setWebViewClient(new WebViewClient() {
-                @Override
-                public void onPageFinished(WebView view, String url) {
-                  super.onPageFinished(view, url);
-                }
-
                 @Override
                 public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                   super.onReceivedError(view, request, error);
@@ -254,7 +235,7 @@ jobs:
                 return;
               }
               showOffline(false);
-              webView.loadUrl(ASSET_URL);
+              webView.loadUrl(LIVE_URL);
             }
 
             private void showOffline(boolean show) {
@@ -297,7 +278,6 @@ jobs:
             -o build-apk/unsigned-base.apk \
             -I "$PLATFORM_JAR" \
             --manifest build-apk/AndroidManifest.xml \
-            -A build-apk/assets \
             --java build-apk/gen \
             build-apk/compiled.zip
 
@@ -328,24 +308,24 @@ jobs:
             --ks build-apk/debug.keystore \
             --ks-pass pass:android \
             --key-pass pass:android \
-            --out dist/GOLDEN-BRIDGE-v3.2.2-debug.apk \
+            --out dist/GOLDEN-BRIDGE-v3.2.3.apk \
             build-apk/aligned.apk
 
-          ls -lh dist/GOLDEN-BRIDGE-v3.2.2-debug.apk
+          ls -lh dist/GOLDEN-BRIDGE-v3.2.3.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: GOLDEN-BRIDGE-APK
-          path: dist/GOLDEN-BRIDGE-v3.2.2-debug.apk
+          path: dist/GOLDEN-BRIDGE-v3.2.3.apk
           if-no-files-found: error
 
       - name: Publish to GitHub Release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.2.2-latest
-          name: GOLDEN BRIDGE v3.2.2
-          files: dist/GOLDEN-BRIDGE-v3.2.2-debug.apk
+          tag_name: v3.2.3-latest
+          name: GOLDEN BRIDGE v3.2.3
+          files: dist/GOLDEN-BRIDGE-v3.2.3.apk
           make_latest: true
           
