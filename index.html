@@ -268,7 +268,7 @@
 
   <script>
     const DB_URL = "https://golden-bridge-6f93c-default-rtdb.asia-southeast1.firebasedatabase.app";
-    const ADMIN_PIN = "3209";
+    const ADMIN_PIN = "2003202718";
 
     let currentRate = 0;
     let selectedMode = "Standard";
@@ -379,14 +379,14 @@
         document.getElementById("adminControls").classList.remove("hidden");
         document.getElementById("newRateInput").value = currentRate || "";
         document.getElementById("kpayAccountInput").value = kpayInfo;
-        msg.textContent = "Admin ဝင်ရောက်ပြီးပါပြီ။";
+        msg.innerHTML = '<span class="ok-msg">Admin ဝင်ရောက်ပြီးပါပြီ။</span>';
         lockMsg.textContent = "";
       } else {
         adminUnlocked = false;
         verifiedPin = "";
         document.getElementById("adminControls").classList.add("hidden");
         msg.textContent = "";
-        lockMsg.innerHTML = '<span class="err">PIN မှားနေပါသည်။</span>';
+        lockMsg.innerHTML = '<span class="err">PIN မှားနေပါသည်။ Admin ကို ဆက်သွယ်ပါ။ <a href="https://t.me/kochan3209" target="_blank" rel="noopener" style="color:var(--danger);text-decoration:underline;">Telegram</a></span>';
       }
     }
 
@@ -396,7 +396,7 @@
       if (!adminUnlocked || pin !== ADMIN_PIN || verifiedPin !== ADMIN_PIN) {
         adminUnlocked = false;
         document.getElementById("adminControls").classList.add("hidden");
-        msg.innerHTML = '<span class="err">PIN မှန်မှ Rate တင်လို့ရပါမယ်။</span>';
+        msg.innerHTML = '<span class="err">PIN မှန်မှ Rate တင်လို့ရပါမယ်။ Admin ကို ဆက်သွယ်ပါ။</span>';
         return;
       }
       const rate = parseFloat(document.getElementById("newRateInput").value);
@@ -489,4 +489,3 @@
   </script>
 </body>
 </html>
-
