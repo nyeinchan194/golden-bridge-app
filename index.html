@@ -218,7 +218,7 @@
     <section id="tab-history" class="hidden">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <h3 style="margin:0;">Rate &amp; Calculation History</h3>
+          <h3 style="margin:0;">Rate Change History</h3>
           <button class="opt-btn" type="button" onclick="loadHistoryFromFirebase()">Reload</button>
         </div>
         <div id="historyList">မှတ်တမ်း မရှိသေးပါ။</div>
@@ -434,6 +434,7 @@
       }
       try {
         const previousRate = currentRate;
+        const rateChanged = previousRate !== rate;
         const payload = { rate, kpay, updatedAt: new Date().toISOString() };
         const res = await fetch(`${DB_URL}/settings.json`, {
           method: "PUT",
@@ -443,15 +444,22 @@
         if (!res.ok) throw new Error("HTTP " + res.status);
         currentRate = rate;
         kpayInfo = kpay;
-        if (previousRate !== rate) {
+        if (rateChanged) {
           await fetch(`${DB_URL}/rateHistory.json`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ rate, previousRate, mode: "RATE_UPDATE", time: formatClockFallback(new Date(), 7) })
+            body: JSON.stringify({
+              rate,
+              previousRate,
+              mode: "RATE_UPDATE",
+              time: formatClockFallback(new Date(), 7)
+            })
           });
         }
         document.getElementById("currentRateDisplay").textContent = currentRate;
-        msg.innerHTML = '<span class="ok-msg">Firebase ထဲ Rate တင်ပြီးပါပြီ။</span>';
+        msg.innerHTML = rateChanged
+          ? '<span class="ok-msg">Rate ပြောင်းလဲပြီး History ထဲ မှတ်တမ်းတင်ပြီးပါပြီ။</span>'
+          : '<span class="ok-msg">Settings သိမ်းပြီးပါပြီ (Rate မပြောင်းသဖြင့် History မထပ်တင်ပါ)။</span>';
         calculateTHB();
       } catch (err) {
         msg.innerHTML = '<span class="err">တင်မရပါ: ' + err.message + "</span>";
@@ -490,18 +498,18 @@
     async function loadHistoryFromFirebase() {
       const listEl = document.getElementById("historyList");
       try {
-        const res = await fetch(`${DB_URL}/calculations.json`, { cache: "no-store" });
+        const res = await fetch(`${DB_URL}/rateHistory.json`, { cache: "no-store" });
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
         if (!data) {
-          listEl.textContent = "မှတ်တမ်း မရှိသေးပါ။";
+          listEl.textContent = "Rate ပြောင်းလဲမှု မှတ်တမ်း မရှိသေးပါ။";
           return;
         }
         const items = Object.values(data).reverse().slice(0, 25);
         listEl.innerHTML = items.map(item => `
           <div class="history-item">
-            <div><strong>${Number(item.mmk || 0).toLocaleString()} MMK</strong> → <strong>${Number(item.thb || 0).toLocaleString()} THB</strong></div>
-            <div class="status-note">Mode: ${item.mode || "-"} | Rate: ${item.rate || "-"} | ${item.time || ""}</div>
+            <div><strong>1 THB = ${Number(item.rate || 0).toLocaleString()} MMK</strong></div>
+            <div class="status-note">Previous: ${item.previousRate ?? "-"} | ${item.time || ""}</div>
           </div>
         `).join("");
       } catch (err) {
@@ -522,4 +530,3 @@
   </script>
 </body>
 </html>
-
