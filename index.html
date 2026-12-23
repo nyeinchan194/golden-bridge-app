@@ -48,36 +48,18 @@
       margin-bottom: 12px;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
-    .pair-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 800;
-      font-size: 15px;
-      margin-bottom: 8px;
-    }
-    .hero-rate {
-      font-size: 24px;
-      font-weight: 800;
-      color: var(--text);
-      margin-bottom: 6px;
-    }
-    .rate-link {
-      background: none;
-      border: none;
-      padding: 0;
-      color: var(--primary);
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      text-decoration: underline;
-    }
-    .rate-top-row {
+    .rate-box {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
+      align-items: center;
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
     }
+    .rate-label { font-size: 12px; color: var(--muted); }
+    .rate-val { font-size: 24px; font-weight: 800; color: var(--primary); }
     label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--muted); }
     input, select {
       width: 100%;
@@ -89,31 +71,13 @@
       color: var(--text);
       margin-bottom: 12px;
     }
-    .method-box {
-      border: 1px solid #CBD5E1;
-      border-radius: 14px;
-      padding: 12px 14px;
-      background: #FFFFFF;
-      margin-bottom: 12px;
-    }
-    .method-sub {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 6px;
-    }
-    .method-badges {
-      font-size: 13px;
-      color: var(--text);
-      font-weight: 600;
-    }
     .row-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
     .opt-btn {
-      padding: 10px 12px;
+      padding: 11px 12px;
       border-radius: 12px;
       border: 1px solid var(--border);
       font-weight: 700;
-      font-size: 13px;
+      font-size: 14px;
       cursor: pointer;
       background: var(--black);
       color: #FFFFFF;
@@ -123,68 +87,27 @@
       border-color: var(--green);
       color: #FFFFFF;
     }
-    .swap-grid {
-      display: grid;
-      grid-template-columns: 1fr 28px 1fr;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    .swap-arrow {
-      text-align: center;
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--muted);
-    }
-    .io-box {
-      border: 1px solid #CBD5E1;
-      border-radius: 14px;
-      padding: 12px;
-      background: #FFFFFF;
-      min-height: 84px;
-    }
-    .io-box.output {
+    .result-box {
       background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 4px;
     }
-    .io-label {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-    .io-box input {
-      margin: 0;
-      padding: 4px 2px;
-      border: none;
-      background: transparent;
-      font-size: 18px;
-      font-weight: 800;
-    }
-    .io-box input:focus { outline: none; }
-    .io-val {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--green);
-      word-break: break-word;
-    }
+    .result-mmk { font-size: 24px; font-weight: 800; color: var(--green); }
     .btn {
       width: 100%;
-      padding: 14px;
+      padding: 13px;
       border: none;
       border-radius: 12px;
       font-size: 15px;
       font-weight: 700;
       cursor: pointer;
-      background: #E2E8F0;
-      color: #64748B;
-      transition: background 0.15s ease, color 0.15s ease;
-    }
-    .btn.ready-green, .btn-green {
-      background: var(--green);
+      background: var(--primary);
       color: #FFFFFF;
     }
-    .btn-primary { background: var(--primary); color: #FFFFFF; margin-top: 8px; }
-    .btn-secondary { background: var(--black); color: #FFFFFF; margin-top: 8px; }
+    .btn-secondary { background: var(--black); margin-top: 8px; }
+    .btn-green { background: var(--green); margin-top: 8px; }
     .hidden { display: none !important; }
     .kpay-box {
       background: #F0FDF4;
@@ -194,49 +117,12 @@
       margin-top: 10px;
       font-size: 14px;
     }
-    .year-card {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 12px;
-      background: #F8FAFC;
-      font-weight: 700;
-    }
-    .count-note {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 10px;
-    }
     .history-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
-      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+      font-size: 13px;
     }
-    .history-rate { font-size: 16px; font-weight: 800; color: var(--text); }
-    .history-time { font-size: 12px; color: var(--muted); margin-top: 4px; }
-    .trend-badge {
-      width: 36px;
-      height: 36px;
-      border-radius: 999px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 16px;
-      flex-shrink: 0;
-    }
-    .trend-down { background: #FEE2E2; color: #DC2626; }
-    .trend-up { background: #DCFCE7; color: #16A34A; }
-    .trend-flat { background: #E2E8F0; color: #334155; }
+    .history-item:last-child { border-bottom: none; }
     .nav {
       position: fixed;
       left: 0; right: 0; bottom: 0;
@@ -295,28 +181,18 @@
     <!-- TAB 1: HOME / CALCULATE -->
     <section id="tab-home">
       <div class="card">
-        <div class="rate-top-row">
+        <div class="rate-box">
           <div>
-            <div class="pair-title">🇹🇭 Baht to Kyat 🇲🇲</div>
-            <div class="hero-rate" id="heroRateText">--- THB = 100,000 MMK</div>
-            <div class="status-note" id="lastUpdatedText" style="margin:0 0 6px;">Last updated: --/--/-- --:--</div>
-            <button type="button" class="rate-link" onclick="switchTab('history')">Tap to view rate history</button>
+            <div class="rate-label">လက်ရှိ ဈေးနှုန်း (1 THB → MMK)</div>
+            <div class="rate-val" id="currentRateDisplay">---</div>
           </div>
-          <button class="opt-btn active" type="button" onclick="loadRateFromFirebase()">Refresh</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3 style="margin:0 0 12px;">Calculate</h3>
-
-        <div class="method-box">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <div class="method-sub" style="margin:0;">Choose method</div>
-            <span style="color:var(--muted);">▾</span>
-          </div>
-          <div class="method-badges" style="margin-top:8px;">KPay | WavePay | Banking</div>
+          <button class="opt-btn active" onclick="loadRateFromFirebase()">Refresh</button>
         </div>
 
+        <label for="mmkInput">ပို့မည့် ပမာဏ (MMK)</label>
+        <input id="mmkInput" type="number" inputmode="decimal" placeholder="ဥပမာ 100000" oninput="calculateTHB()" />
+
+        <label>ပို့လိုသော ဝန်ဆောင်မှု</label>
         <div class="row-opts">
           <button id="btnStandard" class="opt-btn active" type="button" onclick="selectMode('Standard')">Standard</button>
           <button id="btnKPay" class="opt-btn" type="button" onclick="selectMode('KPay')">KPay</button>
@@ -327,41 +203,25 @@
           <div id="kpayInfoText" style="margin-top:6px;">Admin မှ ထည့်သွင်းထားသော KPay အချက်အလက်ကို ဖတ်နေသည်...</div>
         </div>
 
-        <!-- Swapped order: Receive (MMK) on left, Send (THB) on right -->
-        <div class="swap-grid">
-          <div class="io-box">
-            <div class="io-label">Receive (MMK)</div>
-            <input id="mmkInput" type="number" inputmode="decimal" placeholder="100000" oninput="onMmkInput()" />
-          </div>
-          <div class="swap-arrow">&gt;</div>
-          <div class="io-box output">
-            <div class="io-label">Send (THB)</div>
-            <div class="io-val" id="thbOutput">0 THB</div>
-          </div>
+        <div class="result-box">
+          <div class="rate-label">ရရှိမည့် ခန့်မှန်း THB</div>
+          <div class="result-mmk" id="thbOutput">0 THB</div>
+          <div class="status-note" id="calcMeta">Mode: Standard</div>
         </div>
 
-        <div class="status-note" id="calcMeta">MMK amounts are rounded to the nearest 100 kyat.</div>
-
-        <button id="sendCalcBtn" class="btn" type="button" onclick="handleSendCalculate()">Send</button>
+        <button class="btn btn-green" type="button" onclick="saveHistoryRecord()">History ထဲ မှတ်တမ်းတင်ရန်</button>
         <div id="historyMsg" class="status-note"></div>
       </div>
     </section>
 
-    <!-- TAB 2: HISTORY (Rate changes only) -->
+    <!-- TAB 2: HISTORY -->
     <section id="tab-history" class="hidden">
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <h3 style="margin:0;">Rate History</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h3 style="margin:0;">Rate &amp; Calculation History</h3>
           <button class="opt-btn" type="button" onclick="loadHistoryFromFirebase()">Reload</button>
         </div>
-
-        <div class="year-card">
-          <div>📅 Select year<br><span style="font-size:16px;">2026</span></div>
-          <span>&gt;</span>
-        </div>
-
-        <div class="count-note" id="historyCountText">0 records</div>
-        <div id="historyList">Rate ပြောင်းလဲမှု မှတ်တမ်း မရှိသေးပါ။</div>
+        <div id="historyList">မှတ်တမ်း မရှိသေးပါ။</div>
       </div>
     </section>
 
@@ -370,7 +230,7 @@
       <div class="card">
         <h3 style="margin-top:0;">Customer Support</h3>
         <p style="color:var(--muted);font-size:14px;">ငွေလွှဲ / ဈေးနှုန်း အကူအညီအတွက် Telegram မှ တိုက်ရိုက်ဆက်သွယ်နိုင်ပါသည်။</p>
-        <a class="btn btn-primary" style="display:block;text-align:center;text-decoration:none;" href="https://t.me/kochan3209" target="_blank" rel="noopener">
+        <a class="btn" style="display:block;text-align:center;text-decoration:none;" href="https://t.me/kochan3209" target="_blank" rel="noopener">
           Telegram @kochan3209 သို့ ဆက်သွယ်ရန်
         </a>
       </div>
@@ -411,143 +271,98 @@
     const ADMIN_PIN = "2003202718";
 
     let currentRate = 0;
-    let lastUpdatedStr = "";
     let selectedMode = "Standard";
     let kpayInfo = "09-xxxxxxxxx (KPay)";
     let adminUnlocked = false;
     let verifiedPin = "";
-    let sendActivated = false;
+
+    function formatClockFallback(dateObj, offsetHours) {
+      const shifted = new Date(dateObj.getTime() + offsetHours * 3600000);
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${pad(shifted.getUTCDate())}/${pad(shifted.getUTCMonth() + 1)}/${shifted.getUTCFullYear()} ${pad(shifted.getUTCHours())}:${pad(shifted.getUTCMinutes())}:${pad(shifted.getUTCSeconds())}`;
+    }
 
     function updateThaiClock() {
-      const now = new Date();
-      const formatter = new Intl.DateTimeFormat("en-GB", {
-        timeZone: "Asia/Bangkok",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: false
-      });
-      document.getElementById("thaiClock").textContent = "ICT " + formatter.format(now);
-    }
-
-    function formatMmtTime(dateObj = new Date()) {
-      const parts = new Intl.DateTimeFormat("en-GB", {
-        timeZone: "Asia/Yangon",
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false
-      }).formatToParts(dateObj);
-      const get = (t) => (parts.find(p => p.type === t) || {}).value || "";
-      return `${get("day")} ${get("month")} ${get("year")} · ${get("hour")}:${get("minute")} MMT`;
-    }
-
-    function getThbPer100kMmk(ratePerThb) {
-      if (!ratePerThb || ratePerThb <= 0) return 0;
-      return Math.round(100000 / ratePerThb);
-    }
-
-    function updateHeroRateDisplay() {
-      const heroEl = document.getElementById("heroRateText");
-      const updEl = document.getElementById("lastUpdatedText");
-      if (currentRate > 0) {
-        const thbPer100k = getThbPer100kMmk(currentRate);
-        heroEl.textContent = `${thbPer100k.toLocaleString()} THB = 100,000 MMK`;
-      } else {
-        heroEl.textContent = "--- THB = 100,000 MMK";
-      }
-      updEl.textContent = lastUpdatedStr
-        ? `Last updated: ${lastUpdatedStr}`
-        : "Last updated: --/--/-- --:--";
+      try {
+        const now = new Date();
+        let text = "";
+        try {
+          const formatter = new Intl.DateTimeFormat("en-GB", {
+            timeZone: "Asia/Bangkok",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: false
+          });
+          text = formatter.format(now);
+        } catch (_) {
+          text = formatClockFallback(now, 7);
+        }
+        const el = document.getElementById("thaiClock");
+        if (el) el.textContent = "ICT " + text;
+      } catch (_) {}
     }
 
     function checkConnectionAndSync() {
-      const lock = document.getElementById("offlineLock");
-      if (!navigator.onLine) {
-        lock.classList.remove("hidden");
-        return;
-      }
-      lock.classList.add("hidden");
-      loadRateFromFirebase();
-      loadHistoryFromFirebase();
+      try {
+        const lock = document.getElementById("offlineLock");
+        if (navigator.onLine === false) {
+          if (lock) lock.classList.remove("hidden");
+          return;
+        }
+        if (lock) lock.classList.add("hidden");
+        loadRateFromFirebase();
+        loadHistoryFromFirebase();
+      } catch (_) {}
     }
 
     function switchTab(tab) {
-      ["home", "history", "support", "admin"].forEach(name => {
-        document.getElementById("tab-" + name).classList.toggle("hidden", name !== tab);
-        document.getElementById("nav-" + name).classList.toggle("active", name === tab);
-      });
-      if (tab === "history") loadHistoryFromFirebase();
+      try {
+        ["home", "history", "support", "admin"].forEach(name => {
+          const sec = document.getElementById("tab-" + name);
+          const nav = document.getElementById("nav-" + name);
+          if (sec) sec.classList.toggle("hidden", name !== tab);
+          if (nav) nav.classList.toggle("active", name === tab);
+        });
+        if (tab === "history") loadHistoryFromFirebase();
+      } catch (_) {}
     }
 
     function selectMode(mode) {
-      selectedMode = mode;
-      const btnStandard = document.getElementById("btnStandard");
-      const btnKPay = document.getElementById("btnKPay");
-      const kpayBox = document.getElementById("kpayDetails");
+      try {
+        selectedMode = mode;
+        const btnStandard = document.getElementById("btnStandard");
+        const btnKPay = document.getElementById("btnKPay");
+        const kpayBox = document.getElementById("kpayDetails");
 
-      if (mode === "KPay") {
-        btnKPay.classList.add("active");
-        btnStandard.classList.remove("active");
-        kpayBox.classList.remove("hidden");
-        document.getElementById("kpayInfoText").textContent = kpayInfo;
-      } else {
-        btnStandard.classList.add("active");
-        btnKPay.classList.remove("active");
-        kpayBox.classList.add("hidden");
-      }
-      if (sendActivated) calculateTHB();
-    }
-
-    function onMmkInput() {
-      const rawVal = document.getElementById("mmkInput").value.trim();
-      const sendBtn = document.getElementById("sendCalcBtn");
-      if (!rawVal || Number(rawVal) <= 0) {
-        sendActivated = false;
-        sendBtn.classList.remove("ready-green");
-        document.getElementById("thbOutput").textContent = "0 THB";
-        return;
-      }
-      if (sendActivated) {
+        if (mode === "KPay") {
+          btnKPay.classList.add("active");
+          btnStandard.classList.remove("active");
+          kpayBox.classList.remove("hidden");
+          document.getElementById("kpayInfoText").textContent = kpayInfo;
+        } else {
+          btnStandard.classList.add("active");
+          btnKPay.classList.remove("active");
+          kpayBox.classList.add("hidden");
+        }
         calculateTHB();
-      }
-    }
-
-    function handleSendCalculate() {
-      const mmk = parseFloat(document.getElementById("mmkInput").value) || 0;
-      const msgEl = document.getElementById("historyMsg");
-      const sendBtn = document.getElementById("sendCalcBtn");
-
-      if (mmk <= 0) {
-        msgEl.innerHTML = '<span class="err">Receive (MMK) နေရာတွင် ပမာဏ ထည့်ပါ။</span>';
-        return;
-      }
-      if (currentRate <= 0) {
-        msgEl.innerHTML = '<span class="err">Rate မရှိသေးပါ။ Refresh နှိပ်ပါ။</span>';
-        return;
-      }
-
-      sendActivated = true;
-      sendBtn.classList.add("ready-green");
-      msgEl.textContent = "";
-      calculateTHB();
+      } catch (_) {}
     }
 
     function calculateTHB() {
-      const rawMmk = parseFloat(document.getElementById("mmkInput").value) || 0;
-      const roundedMmk = Math.round(rawMmk / 100) * 100;
-      const thb = currentRate > 0 ? (roundedMmk / currentRate) : 0;
-      const formattedThb = Number.isInteger(Number(thb.toFixed(2)))
-        ? Number(thb.toFixed(0)).toLocaleString()
-        : thb.toFixed(2);
-      document.getElementById("thbOutput").textContent = formattedThb + " THB";
-      document.getElementById("calcMeta").textContent =
-        `MMK amounts are rounded to the nearest 100 kyat. (${selectedMode} | Rate: ${currentRate || "---"})`;
+      try {
+        const mmk = parseFloat(document.getElementById("mmkInput").value) || 0;
+        const thb = currentRate > 0 ? (mmk / currentRate) : 0;
+        const formattedThb = Number.isInteger(Number(thb.toFixed(2)))
+          ? Number(thb.toFixed(0)).toLocaleString()
+          : thb.toFixed(2);
+        document.getElementById("thbOutput").textContent = formattedThb + " THB";
+        document.getElementById("calcMeta").textContent =
+          "Mode: " + selectedMode + (currentRate > 0 ? " | Rate: " + currentRate : " | Rate မရှိသေးပါ");
+      } catch (_) {}
     }
 
     async function loadRateFromFirebase() {
@@ -559,38 +374,26 @@
         if (data) {
           currentRate = parseFloat(data.rate) || 0;
           if (data.kpay) kpayInfo = String(data.kpay);
-          if (data.updatedAt) {
-            const dt = new Date(data.updatedAt);
-            if (!isNaN(dt.getTime())) {
-              lastUpdatedStr = dt.toLocaleString("en-GB", {
-                timeZone: "Asia/Bangkok",
-                day: "2-digit",
-                month: "2-digit",
-                year: "2-digit",
-                hour: "2-digit",
-                minute: "2-digit",
-                hour12: false
-              });
-            }
-          }
         }
-        updateHeroRateDisplay();
+        document.getElementById("currentRateDisplay").textContent = currentRate > 0 ? currentRate : "---";
         if (selectedMode === "KPay") {
           document.getElementById("kpayInfoText").textContent = kpayInfo;
         }
-        statusEl.innerHTML = "Online • Synced";
-        if (sendActivated) calculateTHB();
+        if (statusEl) statusEl.innerHTML = "Online • Synced";
+        calculateTHB();
       } catch (err) {
-        statusEl.innerHTML = '<span class="err">Sync Error</span>';
+        if (statusEl) statusEl.innerHTML = '<span class="err">Sync Error</span>';
       }
     }
 
     function onPinInputChanged() {
-      const pin = document.getElementById("adminPinInput").value.trim();
-      if (pin !== verifiedPin) {
-        adminUnlocked = false;
-        document.getElementById("adminControls").classList.add("hidden");
-      }
+      try {
+        const pin = document.getElementById("adminPinInput").value.trim();
+        if (pin !== verifiedPin) {
+          adminUnlocked = false;
+          document.getElementById("adminControls").classList.add("hidden");
+        }
+      } catch (_) {}
     }
 
     function unlockAdmin() {
@@ -600,4 +403,123 @@
       if (pin === ADMIN_PIN) {
         adminUnlocked = true;
         verifiedPin = pin;
-        document.getE
+        document.getElementById("adminControls").classList.remove("hidden");
+        document.getElementById("newRateInput").value = currentRate || "";
+        document.getElementById("kpayAccountInput").value = kpayInfo;
+        msg.innerHTML = '<span class="ok-msg">Admin ဝင်ရောက်ပြီးပါပြီ။</span>';
+        lockMsg.textContent = "";
+      } else {
+        adminUnlocked = false;
+        verifiedPin = "";
+        document.getElementById("adminControls").classList.add("hidden");
+        msg.textContent = "";
+        lockMsg.innerHTML = '<span class="err">PIN မှားနေပါသည်။ Admin ကို ဆက်သွယ်ပါ။ <a href="https://t.me/kochan3209" target="_blank" rel="noopener" style="color:var(--danger);text-decoration:underline;">Telegram</a></span>';
+      }
+    }
+
+    async function publishRateToFirebase() {
+      const pin = document.getElementById("adminPinInput").value.trim();
+      const msg = document.getElementById("adminMsg");
+      if (!adminUnlocked || pin !== ADMIN_PIN || verifiedPin !== ADMIN_PIN) {
+        adminUnlocked = false;
+        document.getElementById("adminControls").classList.add("hidden");
+        msg.innerHTML = '<span class="err">PIN မှန်မှ Rate တင်လို့ရပါမယ်။ Admin ကို ဆက်သွယ်ပါ။</span>';
+        return;
+      }
+      const rate = parseFloat(document.getElementById("newRateInput").value);
+      const kpay = document.getElementById("kpayAccountInput").value.trim() || kpayInfo;
+      if (!rate || rate <= 0) {
+        msg.innerHTML = '<span class="err">Rate မှန်ကန်စွာ ထည့်ပါ။</span>';
+        return;
+      }
+      try {
+        const previousRate = currentRate;
+        const payload = { rate, kpay, updatedAt: new Date().toISOString() };
+        const res = await fetch(`${DB_URL}/settings.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        currentRate = rate;
+        kpayInfo = kpay;
+        if (previousRate !== rate) {
+          await fetch(`${DB_URL}/rateHistory.json`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ rate, previousRate, mode: "RATE_UPDATE", time: formatClockFallback(new Date(), 7) })
+          });
+        }
+        document.getElementById("currentRateDisplay").textContent = currentRate;
+        msg.innerHTML = '<span class="ok-msg">Firebase ထဲ Rate တင်ပြီးပါပြီ။</span>';
+        calculateTHB();
+      } catch (err) {
+        msg.innerHTML = '<span class="err">တင်မရပါ: ' + err.message + "</span>";
+      }
+    }
+
+    async function saveHistoryRecord() {
+      const msgEl = document.getElementById("historyMsg");
+      const mmk = parseFloat(document.getElementById("mmkInput").value) || 0;
+      if (mmk <= 0 || currentRate <= 0) {
+        msgEl.innerHTML = '<span class="err">MMK ပမာဏ နှင့် Rate ရှိရန် လိုအပ်ပါသည်။</span>';
+        return;
+      }
+      const thb = Number((mmk / currentRate).toFixed(2));
+      const entry = {
+        mmk,
+        thb,
+        rate: currentRate,
+        mode: selectedMode,
+        time: formatClockFallback(new Date(), 7)
+      };
+      try {
+        const res = await fetch(`${DB_URL}/calculations.json`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(entry)
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        msgEl.innerHTML = '<span class="ok-msg">History ထဲ မှတ်တမ်းတင်ပြီးပါပြီ။</span>';
+        loadHistoryFromFirebase();
+      } catch (err) {
+        msgEl.innerHTML = '<span class="err">မှတ်တမ်းတင်မရပါ: ' + err.message + "</span>";
+      }
+    }
+
+    async function loadHistoryFromFirebase() {
+      const listEl = document.getElementById("historyList");
+      try {
+        const res = await fetch(`${DB_URL}/calculations.json`, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (!data) {
+          listEl.textContent = "မှတ်တမ်း မရှိသေးပါ။";
+          return;
+        }
+        const items = Object.values(data).reverse().slice(0, 25);
+        listEl.innerHTML = items.map(item => `
+          <div class="history-item">
+            <div><strong>${Number(item.mmk || 0).toLocaleString()} MMK</strong> → <strong>${Number(item.thb || 0).toLocaleString()} THB</strong></div>
+            <div class="status-note">Mode: ${item.mode || "-"} | Rate: ${item.rate || "-"} | ${item.time || ""}</div>
+          </div>
+        `).join("");
+      } catch (err) {
+        listEl.innerHTML = '<span class="err">History ဖတ်မရပါ။</span>';
+      }
+    }
+
+    window.addEventListener("online", checkConnectionAndSync);
+    window.addEventListener("offline", () => {
+      const lock = document.getElementById("offlineLock");
+      if (lock) lock.classList.remove("hidden");
+    });
+
+    updateThaiClock();
+    setInterval(updateThaiClock, 1000);
+    checkConnectionAndSync();
+    setInterval(loadRateFromFirebase, 30000);
+  </script>
+</body>
+</html>
+
